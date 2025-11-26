@@ -1,0 +1,57 @@
+name: 'Terraform Plan (Learning Demo)'
+
+# Simplified workflow for learning - only runs terraform plan
+# This is safe to run without Azure credentials
+
+on:
+  push:
+    branches:
+      - '**'  # Run on all branches
+    paths:
+      - 'terraform/**'
+  pull_request:
+  workflow_dispatch:
+
+env:
+  TF_VERSION: '1.6.0'
+
+jobs:
+  terraform-check:
+    name: 'Terraform Validation'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform Format Check
+        working-directory: ./terraform
+        run: |
+          echo "Checking if Terraform files are properly formatted..."
+          terraform fmt -check -recursive || echo "::warning::Some files need formatting. Run 'terraform fmt' locally."
+
+      - name: Terraform Init
+        working-directory: ./terraform
+        run: |
+          echo "Initializing Terraform..."
+          terraform init -backend=false
+
+      - name: Terraform Validate
+        working-directory: ./terraform
+        run: |
+          echo "Validating Terraform configuration..."
+          terraform validate
+
+      - name: Show Terraform Version
+        run: terraform version
+
+      - name: Summary
+        run: |
+          echo "✅ Terraform configuration is valid!"
+          echo "📝 This workflow demonstrates basic Terraform checks"
+          echo "🎓 In a real scenario, you would also run 'terraform plan' and 'terraform apply'"

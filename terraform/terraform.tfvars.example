@@ -1,0 +1,15 @@
+# Example Terraform variables file
+# Copy this file to terraform.tfvars and customize for your environment
+
+resource_group_name = "python-app-rg"
+location            = "East US"
+environment         = "dev"
+app_name            = "simple-python-app"
+app_service_sku     = "B1"
+
+tags = {
+  Project     = "SimplePythonRepo"
+  ManagedBy   = "Terraform"
+  Environment = "dev"
+  Owner       = "YourName"
+}
